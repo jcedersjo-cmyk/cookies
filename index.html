@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our Christmas Cookie Box</title>
+<meta name="description" content="Ingredients, allergens and serving tips for the cookies in our Christmas box.">
+<meta name="theme-color" content="#14233b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* =========================================================
+     SETTINGS - only change things here
+     ========================================================= */
+</style>
+<script>
+  // 1) Paste the link to your published Google Sheet (CSV) here.
+  //    Leave it empty ("") to show the example cookies below.
+  const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTKnxCmgxxZShO0SICfaIHtliMUn_sGqmxi2tVuFMGKh1cxCrK3UhD9vJpQzmBNq9j-_i-f6Aq6Oqml/pub?gid=0&single=true&output=csv";
+
+  // 2) Your greeting at the top of the page.
+  const GREETING_TITLE = "Merry Christmas!";
+  const GREETING_TEXT  = "We baked a little of everything for you. Here you can see what is in each cookie, which allergens it contains, and how to enjoy it at its very best.";
+  const SIGNATURE      = "With love, from the two of us";
+</script>
+<style>
+  :root {
+    --night: #14233b;
+    --night-2: #1d3152;
+    --snow: #f7f3ea;
+    --card: #fffaf1;
+    --ink: #2b2118;
+    --muted: #6d5f51;
+    --red: #b23a35;
+    --red-soft: #f4dcd6;
+    --green: #2f5d4a;
+    --green-soft: #dcebe2;
+    --gold: #d9a441;
+    --line: #eadfcd;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: "Nunito", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--night);
+    background-image:
+      radial-gradient(ellipse at 50% -10%, #2c4a78 0%, transparent 60%),
+      linear-gradient(180deg, var(--night) 0%, var(--night-2) 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    line-height: 1.55;
+  }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  main { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; padding: 0 16px 48px; }
+
+  header.hero { text-align: center; color: var(--snow); padding: 48px 8px 28px; }
+  .hero .star { font-size: 28px; color: var(--gold); letter-spacing: 10px; }
+  .hero h1 {
+    font-family: "Fraunces", Georgia, serif; font-weight: 700;
+    font-size: clamp(2.4rem, 10vw, 3.4rem); line-height: 1.05; margin: 10px 0 14px;
+  }
+  .hero p { margin: 0 auto; max-width: 30em; color: #dfe6f1; font-size: 1.05rem; }
+  .hero .sig { margin-top: 14px; font-family: "Fraunces", Georgia, serif; font-style: italic; color: var(--gold); }
+
+  .garland { display: flex; justify-content: center; gap: 14px; margin: 6px 0 22px; }
+  .garland span { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); opacity: .9; }
+  .garland span:nth-child(3n+2) { background: #e0675f; box-shadow: 0 0 10px #e0675f; }
+  .garland span:nth-child(3n) { background: #8fd1a8; box-shadow: 0 0 10px #8fd1a8; }
+
+  .filter {
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+    border-radius: var(--radius); padding: 14px 16px; color: var(--snow); margin-bottom: 18px;
+  }
+  .filter b { display: block; font-size: .95rem; margin-bottom: 8px; }
+  .filter .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filter button {
+    font: inherit; font-size: .9rem; border-radius: 999px; padding: 6px 12px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.35); background: transparent; color: var(--snow);
+    min-height: 36px;
+  }
+  .filter button[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+  .filter .hint { font-size: .85rem; color: #c3cee0; margin: 8px 0 0; }
+
+  .cookie {
+    background: var(--card); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,.25); border: 1px solid var(--line);
+  }
+  .cookie.dim { opacity: .45; }
+  .cookie summary {
+    list-style: none; cursor: pointer; padding: 16px 18px; display: flex; gap: 14px; align-items: center;
+  }
+  .cookie summary::-webkit-details-marker { display: none; }
+  .num {
+    flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--red); color: #fff; font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 1.2rem;
+    border: 3px dashed rgba(255,255,255,.55); outline: 2px solid var(--red);
+  }
+  .cookie img.photo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; border: 3px solid var(--gold); }
+  .title { flex: 1; min-width: 0; }
+  .title h2 { font-family: "Fraunces", Georgia, serif; font-size: 1.3rem; margin: 0; line-height: 1.2; }
+  .title .tag { color: var(--muted); font-size: .92rem; margin-top: 2px; }
+  .chev { flex: none; width: 28px; height: 28px; display: grid; place-items: center; color: var(--muted); transition: transform .2s; }
+  .cookie[open] .chev { transform: rotate(180deg); }
+
+  .mini { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .cookie[open] .mini { display: none; }
+
+  .body { padding: 0 18px 18px; border-top: 1px dashed var(--line); }
+  .body h3 {
+    font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--green);
+    margin: 18px 0 8px; display: flex; align-items: center; gap: 8px;
+  }
+  .body p { margin: 0; }
+  .body ul { margin: 0; padding-left: 1.2em; }
+  .body li { margin: 2px 0; }
+  .pill {
+    display: inline-block; font-size: .82rem; font-weight: 700; border-radius: 999px; padding: 3px 10px;
+    background: var(--red-soft); color: #7d2420;
+  }
+  .pill.ok { background: var(--green-soft); color: var(--green); }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .box {
+    background: #fff4e0; border: 1px solid #f0d9ae; border-radius: 12px; padding: 12px 14px;
+  }
+  .box.warm { background: #fde9e3; border-color: #f3c7bb; }
+
+  .note { color: #c3cee0; text-align: center; font-size: .9rem; padding: 10px 8px 0; }
+  .note a { color: var(--gold); }
+  .state { color: var(--snow); text-align: center; padding: 24px 8px; }
+  footer { color: #9fb0c9; text-align: center; font-size: .85rem; padding-top: 24px; }
+
+  @media (prefers-reduced-motion: reduce) { #snow { display: none; } .chev { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+  <header class="hero">
+    <div class="star" aria-hidden="true">✦ ✦ ✦</div>
+    <h1 id="g-title"></h1>
+    <p id="g-text"></p>
+    <div class="sig" id="g-sig"></div>
+  </header>
+
+  <div class="garland" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+  <section class="filter" id="filter" hidden>
+    <b>Need to avoid something?</b>
+    <div class="chips" id="chips"></div>
+    <p class="hint" id="filter-hint">Tap an allergen to fade out the cookies that contain it.</p>
+  </section>
+
+  <section id="list" aria-live="polite"><p class="state">Fetching the cookies…</p></section>
+
+  <p class="note">Unsure about anything? Just ask us, we are happy to help.</p>
+  <footer>Baked with love · Christmas 2026</footer>
+</main>
+
+<script>
+/* ---------- Example cookies (shown until your Google Sheet is connected) ---------- */
+const SAMPLE = [
+  { number: "1", name: "Gingerbread (example)", description: "Thin, crisp and full of spice",
+    ingredients: "Wheat flour\nButter\nSugar\nGolden syrup\nCream\nCinnamon, ginger, cloves\nBaking soda",
+    allergens: "Gluten, Milk",
+    serving: "Enjoy as they are. Try one with a bit of blue cheese!",
+    storage: "In a tin with a tight lid, keeps for several weeks.",
+    image: "" },
+  { number: "2", name: "Saffron buns (example)", description: "Swedish Lucia buns with raisins",
+    ingredients: "Wheat flour\nMilk\nButter\nSugar\nYeast\nSaffron\nQuark\nRaisins\nEgg (glaze)",
+    allergens: "Gluten, Milk, Egg",
+    serving: "Warm in the oven at 150 °C for 3-4 minutes, or 10 seconds in the microwave. Best served warm!",
+    storage: "In a bag at room temperature for 1-2 days, or in the freezer.",
+    image: "" },
+  { number: "3", name: "Almond tarts (example)", description: "Buttery almond shells",
+    ingredients: "Wheat flour\nButter\nSugar\nGround almonds\nEgg",
+    allergens: "Gluten, Milk, Egg, Almond",
+    serving: "Fill with whipped cream and jam just before eating.",
+    storage: "Dry in a tin, up to two weeks.",
+    image: "" }
+];
+
+/* ---------- Column names in the Google Sheet (first row) ---------- */
+// number | name | description | ingredients | allergens | serving | storage | image
+// Upper/lower case does not matter.
+
+const COMMON_ALLERGENS = ["Gluten", "Milk", "Egg", "Nuts", "Almond", "Peanuts", "Soy", "Sesame"];
+
+document.getElementById("g-title").textContent = GREETING_TITLE;
+document.getElementById("g-text").textContent = GREETING_TEXT;
+document.getElementById("g-sig").textContent = SIGNATURE;
+
+function parseCSV(text) {
+  const rows = []; let row = [], field = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+      else if (c === '"') q = false;
+      else field += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); rows.push(row); row = []; field = "";
+    } else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+function norm(s) {
+  return s.toLowerCase().trim()
+    .replace(/[åä]/g, "a").replace(/ö/g, "o").replace(/[^a-z]/g, "");
+}
+
+function rowsToCookies(rows) {
+  const head = rows.shift().map(norm);
+  const alias = { ingredient: "ingredients", allergen: "allergens", heating: "serving", howtoenjoy: "serving",
+                  nr: "number", order: "number", title: "name", imagelink: "image", photo: "image" };
+  const keys = head.map(h => alias[h] || h);
+  return rows
+    .filter(r => r.some(c => c.trim()))
+    .map(r => Object.fromEntries(keys.map((k, i) => [k, (r[i] || "").trim()])))
+    .filter(c => c.name)
+    .sort((a, b) => (parseFloat(a.number) || 99) - (parseFloat(b.number) || 99));
+}
+
+function splitList(s) {
+  return (s || "").split(/\n|;/).map(x => x.trim()).filter(Boolean);
+}
+function splitAllergens(s) {
+  return (s || "").split(/[,;\n]/).map(x => x.trim()).filter(Boolean)
+    .map(x => x.charAt(0).toUpperCase() + x.slice(1));
+}
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else n.setAttribute(k, v);
+  }
+  for (const k of kids) if (k != null) n.append(k);
+  return n;
+}
+const ICON = {
+  list: "🧺", warn: "⚠️", fire: "🔥", jar: "🫙"
+};
+
+let cookies = [];
+const active = new Set();
+
+function render() {
+  const list = document.getElementById("list");
+  list.replaceChildren();
+  if (!cookies.length) { list.append(el("p", { class: "state" }, "No cookies yet.")); return; }
+
+  cookies.forEach((c, idx) => {
+    const allergens = splitAllergens(c.allergens);
+    const hit = allergens.some(a => active.has(a.toLowerCase()));
+    const d = el("details", { class: "cookie" + (hit ? " dim" : ""), "data-allergens": allergens.join("|").toLowerCase() });
+
+    const badge = c.image
+      ? el("img", { class: "photo", src: c.image, alt: "", loading: "lazy" })
+      : el("div", { class: "num", "aria-hidden": "true" }, c.number || String(idx + 1));
+
+    const mini = el("div", { class: "mini" });
+    if (allergens.length) allergens.forEach(a => mini.append(el("span", { class: "pill" }, a)));
+    else mini.append(el("span", { class: "pill ok" }, "No common allergens"));
+
+    const sum = el("summary", {},
+      badge,
+      el("div", { class: "title" }, el("h2", {}, c.name), c.description ? el("div", { class: "tag" }, c.description) : null, mini),
+      el("span", { class: "chev", "aria-hidden": "true" }, "▾")
+    );
+    d.append(sum);
+
+    const body = el("div", { class: "body" });
+    const ing = splitList(c.ingredients);
+    if (ing.length) {
+      body.append(el("h3", {}, ICON.list, " Ingredients"));
+      const ul = el("ul"); ing.forEach(i => ul.append(el("li", {}, i))); body.append(ul);
+    }
+    body.append(el("h3", {}, ICON.warn, " Allergens"));
+    const pills = el("div", { class: "pills" });
+    if (allergens.length) allergens.forEach(a => pills.append(el("span", { class: "pill" }, a)));
+    else pills.append(el("span", { class: "pill ok" }, "No common allergens"));
+    body.append(pills);
+
+    if (c.serving) {
+      body.append(el("h3", {}, ICON.fire, " How to enjoy it"));
+      body.append(el("div", { class: "box warm" }, el("p", {}, c.serving)));
+    }
+    if (c.storage) {
+      body.append(el("h3", {}, ICON.jar, " Storage"));
+      body.append(el("div", { class: "box" }, el("p", {}, c.storage)));
+    }
+    d.append(body);
+    list.append(d);
+  });
+
+  updateDim();
+}
+
+function updateDim() {
+  document.querySelectorAll("details.cookie").forEach(d => {
+    const al = (d.dataset.allergens || "").split("|").filter(Boolean);
+    d.classList.toggle("dim", al.some(a => active.has(a)));
+  });
+  const n = cookies.filter(c => splitAllergens(c.allergens).some(a => active.has(a.toLowerCase()))).length;
+  document.getElementById("filter-hint").textContent = active.size
+    ? (n ? `${n} of ${cookies.length} cookies contain what you picked and have been faded out.` : "All cookies are fine for you!")
+    : "Tap an allergen to fade out the cookies that contain it.";
+}
+
+function buildFilter() {
+  const found = new Map();
+  cookies.forEach(c => splitAllergens(c.allergens).forEach(a => found.set(a.toLowerCase(), a)));
+  if (!found.size) return;
+  const order = COMMON_ALLERGENS.map(a => a.toLowerCase());
+  const names = [...found.keys()].sort((a, b) => {
+    const ia = order.indexOf(a), ib = order.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b, "en");
+  });
+  const chips = document.getElementById("chips");
+  names.forEach(k => {
+    const b = el("button", { type: "button", "aria-pressed": "false" }, found.get(k));
+    b.addEventListener("click", () => {
+      active.has(k) ? active.delete(k) : active.add(k);
+      b.setAttribute("aria-pressed", active.has(k));
+      updateDim();
+    });
+    chips.append(b);
+  });
+  document.getElementById("filter").hidden = false;
+}
+
+async function load() {
+  if (!SHEET_CSV_URL) { cookies = SAMPLE; }
+  else {
+    try {
+      const res = await fetch(SHEET_CSV_URL + (SHEET_CSV_URL.includes("?") ? "&" : "?") + "t=" + Date.now());
+      if (!res.ok) throw new Error(res.status);
+      cookies = rowsToCookies(parseCSV(await res.text()));
+    } catch (e) {
+      document.getElementById("list").replaceChildren(
+        el("p", { class: "state" }, "Could not load the cookies right now. Please try reloading the page."));
+      return;
+    }
+  }
+  buildFilter();
+  render();
+}
+load();
+
+/* ---------- Snowfall ---------- */
+(function snow() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = document.getElementById("snow"), ctx = cv.getContext("2d");
+  let W, H, flakes;
+  function size() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    flakes = Array.from({ length: Math.round(W / 9) }, () => ({
+      x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.2 + .6,
+      s: Math.random() * .6 + .3, d: Math.random() * Math.PI * 2
+    }));
+  }
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    for (const f of flakes) {
+      f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .3;
+      if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  addEventListener("resize", size); size(); tick();
+})();
+</script>
+</body>
+</html>
