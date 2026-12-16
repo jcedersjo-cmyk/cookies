@@ -58,6 +58,12 @@
   main { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; padding: 0 16px 48px; }
 
   header.hero { text-align: center; color: var(--snow); padding: 48px 8px 28px; }
+  .newton .cat {
+    display: block; width: min(100%, 320px); height: auto; margin: 0 auto 12px; border-radius: 18px;
+    object-fit: cover; border: 4px solid var(--gold); box-shadow: 0 0 0 6px rgba(217,164,65,.18), 0 12px 30px rgba(0,0,0,.35);
+  }
+  .newton .cat-cap { margin: 0 auto 18px; max-width: 22em; font-family: "Fraunces", Georgia, serif; font-style: italic; color: #dfe6f1; font-size: .98rem; }
+  .newton { text-align: center; padding: 28px 8px 0; }
   .hero .star { font-size: 28px; color: var(--gold); letter-spacing: 10px; }
   .hero h1 {
     font-family: "Fraunces", Georgia, serif; font-weight: 700;
@@ -155,6 +161,11 @@
   </section>
 
   <section id="list" aria-live="polite"><p class="state">Fetching the cookies…</p></section>
+
+  <section class="newton">
+      <img class="cat" alt="Our cat" src="newton.jpg">
+      <p class="cat-cap">These cookies are made under the careful observation of Newton</p>
+  </section>
 
   <p class="note">Unsure about anything? Just ask us, we are happy to help.</p>
   <footer>Baked with love · Christmas 2026</footer>
