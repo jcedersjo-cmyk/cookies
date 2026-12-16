@@ -134,12 +134,22 @@
   }
   .box.warm { background: #fde9e3; border-color: #f3c7bb; }
 
+  .recipe {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; min-height: 44px;
+    padding: 10px 18px; border-radius: 999px; background: var(--green); color: #fff;
+    font-weight: 700; font-size: .95rem; text-decoration: none;
+    border: 2px dashed rgba(255,255,255,.45); outline: 2px solid var(--green);
+    box-shadow: 0 4px 12px rgba(47,93,74,.25); transition: background .15s, transform .15s;
+  }
+  .recipe:hover, .recipe:focus-visible { background: #24493a; outline-color: #24493a; transform: translateY(-1px); }
+  .recipe .arrow { font-size: .9em; opacity: .85; }
+
   .note { color: #c3cee0; text-align: center; font-size: .9rem; padding: 10px 8px 0; }
   .note a { color: var(--gold); }
   .state { color: var(--snow); text-align: center; padding: 24px 8px; }
   footer { color: #9fb0c9; text-align: center; font-size: .85rem; padding-top: 24px; }
 
-  @media (prefers-reduced-motion: reduce) { #snow { display: none; } .chev { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { #snow { display: none; } .chev, .recipe { transition: none; } }
 </style>
 </head>
 <body>
@@ -179,24 +189,28 @@ const SAMPLE = [
     allergens: "Gluten, Milk",
     serving: "Enjoy as they are. Try one with a bit of blue cheese!",
     storage: "In a tin with a tight lid, keeps for several weeks.",
+    recipe: "",
     image: "" },
   { number: "2", name: "Saffron buns (example)", description: "Swedish Lucia buns with raisins",
     ingredients: "Wheat flour\nMilk\nButter\nSugar\nYeast\nSaffron\nQuark\nRaisins\nEgg (glaze)",
     allergens: "Gluten, Milk, Egg",
     serving: "Warm in the oven at 150 °C for 3-4 minutes, or 10 seconds in the microwave. Best served warm!",
     storage: "In a bag at room temperature for 1-2 days, or in the freezer.",
+    recipe: "",
     image: "" },
   { number: "3", name: "Almond tarts (example)", description: "Buttery almond shells",
     ingredients: "Wheat flour\nButter\nSugar\nGround almonds\nEgg",
     allergens: "Gluten, Milk, Egg, Almond",
     serving: "Fill with whipped cream and jam just before eating.",
     storage: "Dry in a tin, up to two weeks.",
+    recipe: "",
     image: "" }
 ];
 
 /* ---------- Column names in the Google Sheet (first row) ---------- */
-// number | name | description | ingredients | allergens | serving | storage | image
-// Upper/lower case does not matter.
+// number | name | description | ingredients | allergens | serving | storage | recipe | image
+// Upper/lower case does not matter. Any column whose name contains "recipe" or "link"
+// (e.g. "Recipe link", "Recipe URL", "Recept") is used as the recipe link.
 
 const COMMON_ALLERGENS = ["Gluten", "Milk", "Egg", "Nuts", "Almond", "Peanuts", "Soy", "Sesame"];
 
@@ -231,13 +245,23 @@ function norm(s) {
 function rowsToCookies(rows) {
   const head = rows.shift().map(norm);
   const alias = { ingredient: "ingredients", allergen: "allergens", heating: "serving", howtoenjoy: "serving",
-                  nr: "number", order: "number", title: "name", imagelink: "image", photo: "image" };
-  const keys = head.map(h => alias[h] || h);
+                  nr: "number", order: "number", title: "name", imagelink: "image", photo: "image",
+                  recipes: "recipe", recept: "recipe", link: "recipe", url: "recipe", source: "recipe" };
+  const keys = head.map(h => alias[h] || (h.includes("recip") || h.includes("recept") || h.includes("link") ? "recipe" : h));
   return rows
     .filter(r => r.some(c => c.trim()))
     .map(r => Object.fromEntries(keys.map((k, i) => [k, (r[i] || "").trim()])))
     .filter(c => c.name)
     .sort((a, b) => (parseFloat(a.number) || 99) - (parseFloat(b.number) || 99));
+}
+
+function recipeUrl(s) {
+  s = (s || "").trim();
+  if (!s) return "";
+  if (!/^https?:\/\//i.test(s)) {
+    if (/^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(s)) s = "https://" + s; else return "";
+  }
+  try { return new URL(s).href; } catch (e) { return ""; }
 }
 
 function splitList(s) {
@@ -256,7 +280,7 @@ function el(tag, attrs = {}, ...kids) {
   return n;
 }
 const ICON = {
-  list: "🧺", warn: "⚠️", fire: "🔥", jar: "🫙"
+  list: "🧺", warn: "⚠️", fire: "🔥", jar: "🫙", book: "📖"
 };
 
 let cookies = [];
@@ -306,6 +330,11 @@ function render() {
     if (c.storage) {
       body.append(el("h3", {}, ICON.jar, " Storage"));
       body.append(el("div", { class: "box" }, el("p", {}, c.storage)));
+    }
+    const recipe = recipeUrl(c.recipe);
+    if (recipe) {
+      body.append(el("a", { class: "recipe", href: recipe, target: "_blank", rel: "noopener noreferrer" },
+        ICON.book, " Bake it yourself: see the recipe ", el("span", { class: "arrow", "aria-hidden": "true" }, "↗")));
     }
     d.append(body);
     list.append(d);
