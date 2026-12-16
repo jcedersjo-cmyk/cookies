@@ -399,23 +399,69 @@ load();
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const cv = document.getElementById("snow"), ctx = cv.getContext("2d");
   let W, H, flakes;
+  // Pre-drawn cookie sprites (drawn once, then stamped each frame for speed)
+  function makeCookie(kind) {
+    const S = 64, c = document.createElement("canvas"), g = c.getContext("2d");
+    c.width = c.height = S; const m = S / 2, R = S * .44;
+    g.beginPath();
+    for (let i = 0; i <= 24; i++) {            // slightly bumpy, hand-made edge
+      const a = i / 24 * Math.PI * 2, r = R * (1 + (Math.sin(i * 2.7) * .035));
+      g.lineTo(m + Math.cos(a) * r, m + Math.sin(a) * r);
+    }
+    g.closePath();
+    const grad = g.createRadialGradient(m - 6, m - 6, 4, m, m, R);
+    if (kind === 0) { grad.addColorStop(0, "#f0c27a"); grad.addColorStop(1, "#c98a3e"); }
+    else { grad.addColorStop(0, "#c27a43"); grad.addColorStop(1, "#8f5226"); }
+    g.fillStyle = grad; g.fill();
+    g.lineWidth = 2; g.strokeStyle = "rgba(90,50,20,.35)"; g.stroke();
+    if (kind === 0) {                          // chocolate chip
+      g.fillStyle = "#4a2a17";
+      for (const [x, y, r] of [[-9,-8,4],[8,-10,3.5],[-2,3,4.2],[11,6,3.4],[-11,10,3],[3,14,2.6]]) {
+        g.beginPath(); g.arc(m + x, m + y, r, 0, Math.PI * 2); g.fill();
+      }
+    } else {                                   // gingerbread with icing swirl
+      g.strokeStyle = "#fff8ee"; g.lineWidth = 3; g.lineCap = "round";
+      g.beginPath(); g.arc(m, m, R * .62, .3, Math.PI * 2 - .3); g.stroke();
+      g.fillStyle = "#d9443a";
+      for (const [x, y] of [[0,-6],[-6,5],[6,5]]) { g.beginPath(); g.arc(m + x, m + y, 3, 0, Math.PI * 2); g.fill(); }
+    }
+    return c;
+  }
+  const COOKIES = [makeCookie(0), makeCookie(1)];
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    flakes = Array.from({ length: Math.round(W / 9) }, () => ({
-      x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.2 + .6,
-      s: Math.random() * .6 + .3, d: Math.random() * Math.PI * 2
-    }));
+    flakes = Array.from({ length: Math.round(W / 9) }, (_, i) => {
+      const cookie = i % 2 === 1;              // every other flake is a cookie
+      return {
+        x: Math.random() * W, y: Math.random() * H,
+        r: cookie ? Math.random() * 4 + 5 : Math.random() * 2.2 + .6,
+        s: Math.random() * .6 + .3, d: Math.random() * Math.PI * 2,
+        img: cookie ? COOKIES[Math.random() < .6 ? 0 : 1] : null,
+        a: Math.random() * Math.PI * 2, spin: (Math.random() - .5) * .02
+      };
+    });
   }
   function tick() {
-    ctx.clearRect(0, 0, W, H);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    const dpr = cv.width / W;
     ctx.fillStyle = "rgba(255,255,255,.85)";
     for (const f of flakes) {
       f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .3;
-      if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
-      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+      if (f.y > H + 12) { f.y = -12; f.x = Math.random() * W; }
+      if (f.img) {
+        f.a += f.spin;
+        const c = Math.cos(f.a) * dpr, sn = Math.sin(f.a) * dpr;
+        ctx.setTransform(c, sn, -sn, c, f.x * dpr, f.y * dpr);
+        ctx.globalAlpha = .85;
+        ctx.drawImage(f.img, -f.r, -f.r, f.r * 2, f.r * 2);
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+      }
     }
     requestAnimationFrame(tick);
   }
